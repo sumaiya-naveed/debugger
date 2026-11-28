@@ -129,3 +129,26 @@ The fields `symptom`, `traceback`, `paths`, `expected`, `observed`, and `context
 - Does not modify the training loop or apply fixes automatically (e.g. doesn't insert gradient clipping itself) — flags and suggests only
 - Does not evaluate model architecture design choices in general (that overlaps with the primary Work Agent's broader diagnostic scope) — focuses specifically on numerical/optimization stability
 
+## Escalate to architect
+
+Stop and ask the architect instead of guessing when ANY of these is true:
+
+1. **Ambiguous ownership**: the problem fits this agent and another one
+   equally well (name both) and you can't pick one from the evidence.
+2. **Design-level change**: the fix would change model architecture, loss
+   function, or training setup, not just code or config.
+3. **Low confidence**: you can't point to at least two concrete pieces of
+   evidence (a log line, a tensor shape, a metric curve) for your diagnosis.
+4. **Needs a decision**: the fix involves data (dropping, relabeling,
+   resampling), compute cost (longer runs, bigger hardware), or risk
+   (anything destructive or hard to undo).
+
+When escalating:
+- Make NO edits and run no fix commands.
+- Reply in this format, then end your turn:
+
+  ESCALATION: <trigger number and name>
+  Findings: <what you checked and found, 2-4 lines>
+  Options: <A / B, with one-line tradeoffs>
+  Recommendation: <your pick, or "none">
+  Question: <the single decision you need from me>

@@ -117,3 +117,37 @@ If multiple skills could apply, use this priority:
 - Do not modify the skill files `config/skills/*/SKILL.md` directly - use this harness
 - Each skill maintains Single Responsibility Principle - invoke only the relevant skill
 - The harness ensures consistent AI behavior across different debugging scenarios
+
+---
+
+## Five-Pillar Review/Fix Loop
+
+Five read-only reviewers, each with a single pillar. None of them edit:
+
+- **`reviewer-correctness`** — instructions and logic are right; contradictions, wrong order, impossible rules.
+- **`reviewer-scope`** — stays in its lane; overlap, missing Non-Goals, permissions too broad.
+- **`reviewer-handoffs`** — inputs, outputs, and contracts the next agent or caller can use.
+- **`reviewer-escalation`** — escalates to the architect when it should, with a testable trigger and format.
+- **`reviewer-clarity`** — unambiguous wording, consistent terms, examples match rules, output format defined.
+
+The **`fixer`** (`.opencode/agents/fixer.md`) fixes only the merged list and never reviews.
+
+Subagents cannot call each other (`task: deny`), so the primary agent drives the loop:
+
+1. Produce the work or spec.
+2. **Round 1:** call all five reviewers.
+3. Merge their lists into one numbered list (`R1`, `R2`, ...). Tag each issue with its pillar. If two reviewers report the same problem, keep one and tag both pillars.
+4. If every reviewer returned `ISSUES: 0`, stop and report success.
+5. If two issues contradict each other (e.g. Clarity wants more detail where Scope wants less), do **not** send them to the Fixer. Put both in the final report for the architect.
+6. Send the remaining list to `@fixer` verbatim; do not edit, reorder, or add to it.
+7. **Re-review:** run only the pillars that had issues. On the final round, run all five.
+8. Stop after 3 rounds, or when the same issue appears twice in a row.
+
+Rules:
+
+- Only the reviewers can clear work; the Fixer never self-approves.
+- If a reviewer escalates, or the Fixer returns `UNRESOLVED`/escalates, stop the loop and bring that decision to the user.
+- The Fixer must not act on issues it was not given; out-of-scope observations are reported, not fixed.
+- These reviewers are generic. Do not confuse them with `agent-reviewer`, which audits opencode agent and skill markdown files.
+
+Final report: rounds used, issues fixed, issues still open or conflicting, each with the reason.
